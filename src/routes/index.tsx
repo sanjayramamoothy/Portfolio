@@ -728,7 +728,7 @@ function Certifications() {
 /* ---------- Contact ---------- */
 
 function Contact() {
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -738,7 +738,6 @@ function Contact() {
     const err: Record<string, string> = {};
     if (form.name.trim().length < 2) err.name = "Please enter your name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) err.email = "Enter a valid email.";
-    if (form.subject.trim().length < 2) err.subject = "Add a short subject.";
     if (form.message.trim().length < 10) err.message = "Message is a bit short.";
     setErrors(err);
 
@@ -748,6 +747,8 @@ function Contact() {
       const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "your_template_id";
       const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "your_public_key";
 
+      console.log("Sending EmailJS with:", { serviceId, templateId, publicKey });
+
       emailjs
         .send(
           serviceId,
@@ -755,7 +756,6 @@ function Contact() {
           {
             from_name: form.name,
             from_email: form.email,
-            subject: form.subject,
             message: form.message,
           },
           publicKey
@@ -764,13 +764,14 @@ function Contact() {
           () => {
             setSending(false);
             setSent(true);
-            setForm({ name: "", email: "", subject: "", message: "" });
+            setForm({ name: "", email: "", message: "" });
             setTimeout(() => setSent(false), 4000);
           },
           (error) => {
             setSending(false);
             console.error("EmailJS send failed:", error);
-            setErrors({ submit: "Failed to send message. Please check your credentials or try again later." });
+            const errMsg = error?.text || error?.message || JSON.stringify(error) || "Unknown error";
+            setErrors({ submit: `Failed to send message: ${errMsg}` });
           }
         );
     }
@@ -851,10 +852,6 @@ function Contact() {
                 onChange={(v) => setForm({ ...form, name: v })} placeholder="Your name" />
               <Field label="Email" name="email" value={form.email} error={errors.email}
                 onChange={(v) => setForm({ ...form, email: v })} placeholder="you@domain.com" />
-            </div>
-            <div className="mt-4">
-              <Field label="Subject" name="subject" value={form.subject} error={errors.subject}
-                onChange={(v) => setForm({ ...form, subject: v })} placeholder="Project inquiry" />
             </div>
             <div className="mt-4">
               <label className="block text-xs uppercase tracking-widest text-muted-foreground">Message</label>
