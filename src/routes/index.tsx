@@ -770,8 +770,7 @@ function Contact() {
           (error) => {
             setSending(false);
             console.error("EmailJS send failed:", error);
-            const errMsg = error?.text || error?.message || JSON.stringify(error) || "Unknown error";
-            setErrors({ submit: `Failed to send message: ${errMsg}` });
+            setErrors({ submit: "Failed to send message. Please try again later or contact me directly via email." });
           }
         );
     }
