@@ -738,7 +738,7 @@ function Contact() {
     const err: Record<string, string> = {};
     if (form.name.trim().length < 2) err.name = "Please enter your name.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) err.email = "Enter a valid email.";
-    if (form.message.trim().length < 10) err.message = "Message is a bit short.";
+    if (form.message.trim().length < 2) err.message = "Please enter a message.";
     setErrors(err);
 
     if (Object.keys(err).length === 0) {
